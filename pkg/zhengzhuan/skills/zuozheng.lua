@@ -81,10 +81,11 @@ zuozheng:addEffect(fk.CardUseFinished, {
     end
 
     -- ② 选择一张同类型且有合法目标的牌名，视为使用
+    -- 视为使用不计入次数限制，因此筛选可用牌名时也要带上 bypass_times
     local names = {}
     for _, name in ipairs(getCardNamesByType(typeStr)) do
       local card = Fk:cloneCard(name)
-      if #card:getAvailableTargets(player) > 0 then
+      if #card:getAvailableTargets(player, { bypass_times = true }) > 0 then
         table.insert(names, name)
       end
     end
@@ -94,6 +95,10 @@ zuozheng:addEffect(fk.CardUseFinished, {
         skill_name = zuozheng.name,
         prompt = "#s37_zuozheng-use",
         cancelable = true,
+        extra_data = {
+          bypass_times = true,
+          extraUse = true,
+        },
       })
     end
 

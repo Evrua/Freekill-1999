@@ -14,7 +14,8 @@ Fk:loadTranslationTable {
 local function getDamagedPlayers(room)
   local damaged = {}
   local events = room.logic:getEventsOfScope(GameEvent.Damage, 999, function(e)
-    return e.data.to and not e.data.to.dead
+    -- 被防止的伤害不算“受到过伤害”
+    return e.data.to and not e.data.to.dead and not e.data.prevented
   end, Player.HistoryTurn)
   for _, e in ipairs(events) do
     table.insertIfNeed(damaged, e.data.to)
