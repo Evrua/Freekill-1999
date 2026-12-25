@@ -81,4 +81,69 @@ toujing:addEffect("prohibit", {
   end,
 })
 
+-- 回归测试：卡卡尼亚的牌经处理区中转进入其他角色手牌区后仍带“情”标记（如娴辅交换）
+-- 注意：card.mark 读取依赖 Fk:currentRoom()，断言所用状态必须在 runInRoom 内捕获
+toujing:addTest(function(room, me)
+  local other = room.players[2]
+  local myCard = room:printCard("slash")
+  local otherCard = room:printCard("slash")
+  local state = {}
+  FkTest.runInRoom(function()
+    room:handleAddLoseSkills(me, "toujing")
+    room:handleAddLoseSkills(me, "-jianxiong|-hujia")
+    room:obtainCard(me, myCard)
+    room:obtainCard(other, otherCard)
+    room:swapCards(me, { { me, { myCard.id } }, { other, { otherCard.id } } }, "toujing_test")
+    -- 卡卡尼亚的牌进入他人手牌区，带“情”标记
+    state.area = room:getCardArea(myCard.id)
+    state.owner = room:getCardOwner(myCard.id)
+    state.qing = Fk:getCardById(myCard.id):hasMark("toujing_qing") ~= nil
+    state.qingShow = Fk:getCardById(myCard.id):hasMark("@toujing_qing") ~= nil
+    -- 对方的牌进入卡卡尼亚手牌区，不带标记
+    state.otherOwner = room:getCardOwner(otherCard.id)
+    state.otherQing = Fk:getCardById(otherCard.id):hasMark("toujing_qing") ~= nil
+    -- “情”牌不能指定卡卡尼亚为目标
+    state.prohibited = other:isProhibited(me, Fk:getCardById(myCard.id))
+  end)
+  lu.assertEquals(state.area, Card.PlayerHand)
+  lu.assertEquals(state.owner and state.owner.id, other.id)
+  lu.assertIsTrue(state.qing)
+  lu.assertIsTrue(state.qingShow)
+  lu.assertEquals(state.otherOwner and state.otherOwner.id, me.id)
+  lu.assertIsFalse(state.otherQing)
+  lu.assertIsTrue(state.prohibited)
+end)
+
+-- 补充回归：任意“经处理区中转进入他人手牌”的移牌路径都应保留“情”标记（不依赖具体封装），
+-- 且进入弃牌堆时 -inarea 逻辑标记应被引擎清除
+toujing:addTest(function(room, me)
+  local other = room.players[2]
+  local card = room:printCard("slash")
+  local state = {}
+  FkTest.runInRoom(function()
+    room:handleAddLoseSkills(me, "toujing")
+    room:handleAddLoseSkills(me, "-jianxiong|-hujia")
+    room:obtainCard(me, card)
+    -- 手工两段移牌：手牌 -> 处理区 -> 他人手牌
+    room:moveCards({
+      from = me, ids = { card.id }, toArea = Card.Processing,
+      moveReason = fk.ReasonExchange, proposer = me, skillName = "toujing_test",
+    })
+    room:moveCards({
+      ids = { card.id }, fromArea = Card.Processing, to = other, toArea = Card.PlayerHand,
+      moveReason = fk.ReasonExchange, proposer = me, skillName = "toujing_test",
+    })
+    state.owner = room:getCardOwner(card.id)
+    state.qing = Fk:getCardById(card.id):hasMark("toujing_qing") ~= nil
+    -- 再移入弃牌堆：-inarea 逻辑标记应被清除
+    room:moveCardTo(card.id, Card.DiscardPile, nil, fk.ReasonPutIntoDiscardPile, "toujing_test")
+    state.area = room:getCardArea(card.id)
+    state.qingAfterDiscard = Fk:getCardById(card.id):hasMark("toujing_qing") ~= nil
+  end)
+  lu.assertEquals(state.owner and state.owner.id, other.id)
+  lu.assertIsTrue(state.qing)
+  lu.assertEquals(state.area, Card.DiscardPile)
+  lu.assertIsFalse(state.qingAfterDiscard)
+end)
+
 return toujing

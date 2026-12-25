@@ -156,4 +156,83 @@ qianshi:addEffect(fk.TurnEnd, {
   end,
 })
 
+-- 回归测试：被防止的伤害不应触发潜识
+local function ensurePreventSkill()
+  if Fk.skills["test_prevent_dmg"] then return end
+  local sk = fk.CreateSkill { name = "test_prevent_dmg" }
+  sk:addEffect(fk.DamageInflicted, {
+    can_trigger = function(self, event, target, player, data)
+      return target == player and player:hasSkill(sk.name)
+    end,
+    on_use = function(self, event, target, player, data)
+      data:preventDamage()
+    end,
+  })
+  Fk:addSkill(sk:createSkill())
+end
+
+qianshi:addTest(function(room, me)
+  ensurePreventSkill()
+  local other = room.players[2]
+  local card = room:printCard("ex_nihilo")
+  local origTrigger = room.logic.trigger
+  FkTest.runInRoom(function()
+    room:handleAddLoseSkills(me, "qianshi|test_prevent_dmg")
+    room:handleAddLoseSkills(me, "-jianxiong|-hujia")
+    room:obtainCard(other, card)
+  end)
+  room.logic.trigger = function(self, event, target, data, ...)
+    if event == fk.TurnStart then
+      room:useCard { from = other, tos = { other }, card = card }
+      room:damage { from = other, to = me, damage = 1 }
+    end
+    return origTrigger(self, event, target, data, ...)
+  end
+  FkTest.runInRoom(function()
+    local turn = TurnData:new(me, "game_rule", {})
+    GameEvent.Turn:create(turn):exec()
+  end)
+  room.logic.trigger = origTrigger
+  -- 伤害被防止，潜识不应发动，牌仍在弃牌堆
+  lu.assertEquals(room:getCardArea(card.id), Card.DiscardPile)
+end)
+
+qianshi:addTest(function(room, me)
+  local other = room.players[2]
+  local card = room:printCard("ex_nihilo")
+  local origTrigger = room.logic.trigger
+  FkTest.runInRoom(function()
+    room:handleAddLoseSkills(me, "qianshi")
+    room:handleAddLoseSkills(me, "-jianxiong|-hujia")
+    room:obtainCard(other, card)
+  end)
+  room.logic.trigger = function(self, event, target, data, ...)
+    if event == fk.TurnStart then
+      room:useCard { from = other, tos = { other }, card = card }
+      room:damage { from = other, to = me, damage = 1 }
+    end
+    return origTrigger(self, event, target, data, ...)
+  end
+  -- 回合结束时确定性回复「发动潜识」（仿官方 1v3 测试做法）
+  local invoked = false
+  local origInvoke = room.askToSkillInvoke
+  function room:askToSkillInvoke(p, params)
+    if p == me and not invoked then
+      invoked = true
+      return true
+    end
+    return origInvoke(self, p, params)
+  end
+  FkTest.runInRoom(function()
+    local turn = TurnData:new(me, "game_rule", {})
+    GameEvent.Turn:create(turn):exec()
+  end)
+  room.logic.trigger = origTrigger
+  room.askToSkillInvoke = origInvoke
+  -- 潜识确实发动过
+  lu.assertIsTrue(invoked)
+  -- 正常伤害，潜识发动，牌被分配给受伤角色
+  lu.assertEquals(room:getCardOwner(card.id) and room:getCardOwner(card.id).id, me.id)
+end)
+
 return qianshi

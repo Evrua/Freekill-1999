@@ -9,6 +9,8 @@ Fk:loadTranslationTable {
   ["#s37_kanwu-discard"] = "勘误：弃置一张类型不同的牌",
   ["#s37_kanwu-invoke2"] = "勘误：是否令 %dest 本回合使用的下一张牌无效？",
   ["@@s37_kanwu-turn"] = "勘误",
+  ["$s37_kanwu1"] = "The Form ... is above all!",
+  ["$s37_kanwu2"] = "Intersect and divide!",
 }
 
 --- 判断该角色本回合是否首次使用牌
@@ -73,12 +75,14 @@ kanwu:addEffect(fk.CardUsing, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
+    player:broadcastSkillInvoke(kanwu.name, 1)
     data:setNullified()
     if not target.dead and isFirstUseInTurn(room, target) then
       if room:askToSkillInvoke(player, {
         skill_name = kanwu.name,
         prompt = "#s37_kanwu-invoke2::" .. target.id,
       }) then
+        player:broadcastSkillInvoke(kanwu.name, 2)
         room:setPlayerMark(target, "@@s37_kanwu-turn", 1)
       end
     end

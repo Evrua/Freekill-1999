@@ -32,7 +32,7 @@ Fk:loadTranslationTable {
   ["s37"] = "37",
   ["illustrator:s37"] = "1999",
   ["designer:s37"] = "1999",
-  ["~s37"] = "……",
+  ["~s37"] = "A perfect argument!",
 }
 
 return extension
