@@ -73,7 +73,7 @@ zuozheng:addEffect(fk.CardUseFinished, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    player:broadcastSkillInvoke(zuozheng.name, 1)
+    player:broadcastSkillInvoke(zuozheng.name, table.random { 1, 2 })
     local typeStr = data.card:getTypeString()
 
     -- ① 随机获得牌堆中一张同类型牌
@@ -111,7 +111,7 @@ zuozheng:addEffect(fk.CardUseFinished, {
         skill_name = zuozheng.name,
         prompt = "#s37_zuozheng-invoke2::" .. target.id,
       }) then
-        player:broadcastSkillInvoke(zuozheng.name, 2)
+        player:broadcastSkillInvoke(zuozheng.name, table.random { 1, 2 })
         room:askToPlayCard(target, {
           skill_name = zuozheng.name,
           prompt = "#s37_zuozheng-use2",

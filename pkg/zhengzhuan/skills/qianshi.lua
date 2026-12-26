@@ -6,6 +6,8 @@ Fk:loadTranslationTable {
   ["qianshi"] = "潜识",
   [":qianshi"] = "每个回合结束时，若本回合有角色受到过伤害，你可以获得本回合因使用进入弃牌堆的所有牌并平均分配给本回合受到过伤害的角色，你保留剩余无法平均分配的牌。",
   ["#qianshi-arrange"] = "潜识：将本回合因使用进入弃牌堆的牌分配给本回合受到过伤害的角色",
+  ["$qianshi1"] = "Hold on. Psychiatrist at work!",
+  ["$qianshi2"] = "Oh, don't stare at it for too long!",
 }
 
 --- 收集本回合受到过伤害且仍存活的角色
@@ -73,6 +75,7 @@ qianshi:addEffect(fk.TurnEnd, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
+    player:broadcastSkillInvoke(qianshi.name, table.random { 1, 2 })
     local damaged = getDamagedPlayers(room)
     local cards = getUsedCardsInDiscard(room)
     if #damaged == 0 or #cards == 0 then return end

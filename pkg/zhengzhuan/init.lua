@@ -20,7 +20,7 @@ Fk:loadTranslationTable {
   ["kakaniya"] = "卡卡尼亚",
   ["illustrator:kakaniya"] = "1999",
   ["designer:kakaniya"] = "1999",
-  ["~kakaniya"] = "……",
+  ["~kakaniya"] = "Those who look outside see their dreams.",
 }
 
 General:new(extension, "s37", "qun", 3, 3, General.Female):addSkills {
@@ -33,6 +33,18 @@ Fk:loadTranslationTable {
   ["illustrator:s37"] = "1999",
   ["designer:s37"] = "1999",
   ["~s37"] = "A perfect argument!",
+}
+
+General:new(extension, "nuodika", "qun", 3, 4, General.Female):addSkills {
+  "shengji",
+  "xinxue",
+}
+
+Fk:loadTranslationTable {
+  ["nuodika"] = "诺谛卡",
+  ["illustrator:nuodika"] = "1999",
+  ["designer:nuodika"] = "1999",
+  ["~nuodika"] = "……",
 }
 
 return extension

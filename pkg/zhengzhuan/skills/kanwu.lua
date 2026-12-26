@@ -75,14 +75,14 @@ kanwu:addEffect(fk.CardUsing, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    player:broadcastSkillInvoke(kanwu.name, 1)
+    player:broadcastSkillInvoke(kanwu.name, table.random { 1, 2 })
     data:setNullified()
     if not target.dead and isFirstUseInTurn(room, target) then
       if room:askToSkillInvoke(player, {
         skill_name = kanwu.name,
         prompt = "#s37_kanwu-invoke2::" .. target.id,
       }) then
-        player:broadcastSkillInvoke(kanwu.name, 2)
+        player:broadcastSkillInvoke(kanwu.name, table.random { 1, 2 })
         room:setPlayerMark(target, "@@s37_kanwu-turn", 1)
       end
     end

@@ -10,6 +10,8 @@ Fk:loadTranslationTable{
   ["#yiqing-choose-cards"] = "移情：选择交给其的牌（至少一张）",
   ["#yiqing-choose"] = "移情：选择一名有“情”牌的角色",
   ["#yiqing-use-basic"] = "移情：视为使用一张基本牌",
+  ["$yiqing1"] = "Oh please, I know how to use it!",
+  ["$yiqing2"] = "I'll be right here.",
 }
 
 local QING_MARK = "toujing_qing"
@@ -123,6 +125,7 @@ yiqing:addEffect(fk.EnterDying, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
+    player:broadcastSkillInvoke(yiqing.name, table.random { 1, 2 })
     local cards = event:getCostData(self).cards or {}
     if #cards > 0 then
       room:moveCardTo(cards, Card.PlayerHand, target, fk.ReasonGive, yiqing.name, nil, false, player)
@@ -170,6 +173,7 @@ yiqing:addEffect(fk.EnterDying, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
+    player:broadcastSkillInvoke(yiqing.name, table.random { 1, 2 })
     local tos = event:getCostData(self).tos or {}
     local cards = {}
     if #tos > 0 then

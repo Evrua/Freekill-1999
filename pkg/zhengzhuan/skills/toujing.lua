@@ -8,6 +8,8 @@ Fk:loadTranslationTable {
   [":toujing"] = "锁定技，你的牌进入其他角色手牌区时标记为“情”，其他角色使用“情”牌不能指定你为目标。",
   ["@toujing_qing-inhand"] = "情",
   ["toujing_qing-inhand"] = "情",
+  ["$toujing1"] = "A simple arcane trick.",
+  ["$toujing2"] = "Didn't see that coming, did you?",
 }
 
 -- 显示标记：仅在手牌区显示“情”
@@ -50,6 +52,7 @@ toujing:addEffect(fk.AfterCardsMove, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
+    local playedVoice = false
     for _, move in ipairs(data) do
       if move.from == player and move.toArea == Card.Processing then
         for _, info in ipairs(move.moveInfo) do
@@ -59,6 +62,10 @@ toujing:addEffect(fk.AfterCardsMove, {
           end
         end
       elseif move.to and move.to ~= player and move.toArea == Card.PlayerHand then
+        if not playedVoice then
+          player:broadcastSkillInvoke(toujing.name, table.random { 1, 2 })
+          playedVoice = true
+        end
         for _, info in ipairs(move.moveInfo) do
           local card = Fk:getCardById(info.cardId, true)
           if card and (move.from == player or card:hasMark(QING_LOGIC_MARK)) then
