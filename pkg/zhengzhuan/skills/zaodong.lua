@@ -72,6 +72,7 @@ end
 
 local zaodong = fk.CreateSkill {
   name = "1999-zaodong",
+  derived_piles = { "1999_xingti_lightning" },
   tags = { Skill.Compulsory },
 }
 
@@ -99,8 +100,8 @@ zaodong:addEffect(fk.GameStart, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    if not Fk._1999_derived then return end
-    local ids = room:prepareDeriveCards({ { "lightning", Card.Spade, 5 } }, "1999_xingti_lightning")
+    if not Fk.all_card_types["1999_lightning"] then return end
+    local ids = room:prepareDeriveCards({ { "1999_lightning", Card.Spade, 5 } }, "1999_xingti_lightning")
     if ids and #ids > 0 then
       room:changeCardArea(ids, Card.DrawPile)
     end
