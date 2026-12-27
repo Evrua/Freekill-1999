@@ -44,28 +44,40 @@ function Xingti.settleShared(room, judgeWho, result)
   local list = judgeWho:getMark("xingti_shared")
   room:setPlayerMark(judgeWho, "xingti_shared", 0)
   if type(list) ~= "table" then return end
+  -- 先快照所有参与者及其闪电，避免中途有人死亡导致后续参与者结算被跳过/终止
+  local targets = {}
   for _, pid in ipairs(list) do
     local p = room:getPlayerById(pid)
-    if p and not p.dead and p ~= judgeWho then
-      local lts = Xingti.judgeLightnings(p)
-      if result then
-        local dmg = 3
-        if (p:getMark("xingti_star_minus") or 0) > 0 then
-          dmg = dmg - 1
-          room:setPlayerMark(p, "xingti_star_minus", 0)
-        end
-        room:damage { to = p, damage = dmg, damageType = fk.ThunderDamage, skillName = "1999-zaodong" }
-        if #lts > 0 and not p.dead then
-          room:moveCards { ids = lts, toArea = Card.DiscardPile, moveReason = fk.ReasonPut }
-        end
-      else
-        for _, id in ipairs(lts) do
-          local nxt = p:getNextAlive()
-          if nxt and not nxt:isProhibitedTarget(Fk:getCardById(id)) then
-            room:moveCards { ids = { id }, to = nxt, toArea = Card.PlayerJudge, moveReason = fk.ReasonPut }
+    if p and p ~= judgeWho and not p.dead then
+      table.insert(targets, { p = p, lts = Xingti.judgeLightnings(p) })
+    end
+  end
+  for _, t in ipairs(targets) do
+    local p = t.p
+    local lts = t.lts
+    if not p.dead then
+      pcall(function()
+        if result then
+          local dmg = 3
+          if (p:getMark("xingti_star_minus") or 0) > 0 then
+            dmg = dmg - 1
+            room:setPlayerMark(p, "xingti_star_minus", 0)
+          end
+          room:damage { to = p, damage = dmg, damageType = fk.ThunderDamage, skillName = "1999-zaodong" }
+          if #lts > 0 and not p.dead then
+            room:moveCards { ids = lts, toArea = Card.DiscardPile, moveReason = fk.ReasonPut }
+          end
+        else
+          for _, id in ipairs(lts) do
+            if not p.dead then
+              local nxt = p:getNextAlive()
+              if nxt and not nxt:isProhibitedTarget(Fk:getCardById(id)) then
+                room:moveCards { ids = { id }, to = nxt, toArea = Card.PlayerJudge, moveReason = fk.ReasonPut }
+              end
+            end
           end
         end
-      end
+      end)
     end
   end
 end
