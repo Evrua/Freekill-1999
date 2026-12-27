@@ -120,6 +120,8 @@ zaodong:addEffect(fk.EventPhaseStart, {
     if not id then return end
     room:obtainCard(player, id, false, fk.ReasonPrey)
     if player.dead then return end
+    -- 自身判定区已有闪电则不再重复使用（避免两张闪电）
+    if #Xingti.judgeLightnings(player) > 0 then return end
     if room:askToSkillInvoke(player, { skill_name = "1999-zaodong", prompt = "#1999-zaodong-use" }) then
       room:useCard({ from = player, tos = { player }, card = Fk:getCardById(id, true) })
     end
