@@ -59,4 +59,17 @@ Fk:loadTranslationTable {
   ["~shisihangshi"] = "……",
 }
 
+General:new(extension, "xingti", "qun", 3, 3, General.Female):addSkills {
+  "1999-zaodong",
+  "1999-shanyao",
+  "1999-kuanghuan",
+}
+
+Fk:loadTranslationTable {
+  ["xingti"] = "星锑",
+  ["illustrator:xingti"] = "1999",
+  ["designer:xingti"] = "1999",
+  ["~xingti"] = "……",
+}
+
 return extension

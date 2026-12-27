@@ -3,6 +3,7 @@
 local prefix = "packages.Freekill-1999.pkg."
 
 local zhengzhuan = require(prefix .. "zhengzhuan")
+local derived = require(prefix .. "1999_derived")
 
 Fk:loadTranslationTable {
   ["Freekill-1999"] = "Freekill-1999",
@@ -10,4 +11,5 @@ Fk:loadTranslationTable {
 
 return {
   zhengzhuan,
+  derived,
 }
