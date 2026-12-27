@@ -13,6 +13,7 @@ Fk:loadTranslationTable {
 }
 
 kuanghuan_watch:addEffect(fk.StartJudge, {
+  global = true,
   can_trigger = function(self, event, target, player, data)
     return target ~= player and player:hasSkill("1999-kuanghuan") and data.reason == "lightning"
   end,
