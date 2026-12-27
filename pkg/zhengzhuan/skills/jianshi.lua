@@ -31,19 +31,21 @@ jianshi:addEffect(fk.SkillEffect, {
     if not caster or caster == player or caster.dead then return false end
     local skill = data.skill
     if not skill or skill.is_delay_effect then return false end
-    if skill.name ~= skill:getSkeleton().name then return false end -- 只对主技能
-    if skill.name == "1999-jianshi" or skill.name == "1999-moshou" then return false end
-    if not skill:isPlayerSkill(caster) then return false end
+    local skelName = skill:getSkeleton().name
+    if not skelName or skelName:startsWith("#") then return false end -- 排除内部子效果/隐藏技
+    if skelName == "1999-jianshi" or skelName == "1999-moshou" then return false end
+    if not caster:hasSkill(skelName) then return false end -- 必须是该角色拥有的技能
     return true
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
     local caster = data.who
     local skill = data.skill
+    local skelName = skill and skill:getSkeleton().name
     -- 终止本次
     data.prevented = true
     -- 令该角色该技能本回合失效
-    room:setPlayerMark(caster, "jianshi_ban_name", skill.name)
+    room:setPlayerMark(caster, "jianshi_ban_name", skelName or skill.name)
     -- 每回合限一次
     room:setPlayerMark(player, "jianshi_used_turn", 1)
     -- 他人回合发动 → 墨守本回合失效
