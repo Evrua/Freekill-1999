@@ -9,6 +9,7 @@ local kuanghuan_watch = fk.CreateSkill {
 
 Fk:loadTranslationTable {
   ["#1999-kuanghuan_watch"] = "狂欢",
+  ["#1999-kuanghuan-share"] = "狂欢：是否令所有判定区有【闪电】的角色共同计入此次判定？",
   ["#1999-kuanghuan-draw"] = "狂欢：是否摸一张牌并将一张牌置于牌堆顶？",
   ["#1999-kuanghuan-put"] = "狂欢：选择一张牌置于牌堆顶",
   ["#1999-kuanghuan-join"] = "狂欢：是否将你计入此次判定（受到雷电伤害-1）？",
@@ -25,7 +26,7 @@ kuanghuan_watch:addEffect(fk.StartJudge, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    -- ① 令所有判定区有【闪电】的角色共同计入此次判定
+    -- ① 你可以令所有判定区有【闪电】的角色共同计入此次判定（可选）
     local list = {}
     -- 自己判定时，先并入闪耀已选的共同计入者
     if target == player then
@@ -34,8 +35,10 @@ kuanghuan_watch:addEffect(fk.StartJudge, {
         for _, id in ipairs(pre) do table.insertIfNeed(list, id) end
       end
     end
-    for _, p in ipairs(room.alive_players) do
-      if #Xingti.judgeLightnings(p) > 0 then table.insertIfNeed(list, p.id) end
+    if room:askToSkillInvoke(player, { skill_name = "1999-kuanghuan", prompt = "#1999-kuanghuan-share" }) then
+      for _, p in ipairs(room.alive_players) do
+        if #Xingti.judgeLightnings(p) > 0 then table.insertIfNeed(list, p.id) end
+      end
     end
     -- ② 你可以摸一张牌并将一张牌置于牌堆顶（判定前）
     if room:askToSkillInvoke(player, { skill_name = "1999-kuanghuan", prompt = "#1999-kuanghuan-draw" }) then
