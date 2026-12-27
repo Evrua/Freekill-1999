@@ -6,7 +6,7 @@ local shanyao_watch = fk.CreateSkill {
 
 Fk:loadTranslationTable {
   ["#1999-shanyao_watch"] = "闪耀",
-  ["#1999-shanyao-target"] = "闪耀：选择【闪电】置入其判定区的角色（选自己=正常使用）",
+  ["#1999-shanyao-target"] = "闪耀：选择【闪电】置入其判定区的角色",
 }
 
 shanyao_watch:addEffect(fk.AfterCardTargetDeclared, {

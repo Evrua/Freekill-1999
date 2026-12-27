@@ -6,9 +6,9 @@ local kuanghuan = fk.CreateSkill {
 Fk:loadTranslationTable {
   ["1999-kuanghuan"] = "狂欢",
   [":1999-kuanghuan"] = "当其他角色进行【闪电】判定时，你可以将一张手牌置于牌堆顶，并令所有判定区有【闪电】的角色共同计入此次判定；若你不在此次判定中，你可以将你计入此次判定，且于此次判定中你受到的雷电伤害-1。",
-  ["#1999-kuanghuan-put"] = "狂欢：是否将一张手牌置于牌堆顶？（否则不发动）",
+  ["#1999-kuanghuan-put"] = "狂欢：是否将一张手牌置于牌堆顶？",
   ["#1999-kuanghuan-put2"] = "狂欢：选择一张手牌置于牌堆顶",
-  ["#1999-kuanghuan-join"] = "狂欢：是否将你计入此次判定（受到雷电伤害-1）？",
+  ["#1999-kuanghuan-join"] = "狂欢：是否将你计入此次判定？",
 }
 
 kuanghuan:addEffect(fk.StartJudge, {

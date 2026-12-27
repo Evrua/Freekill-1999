@@ -61,8 +61,8 @@ Fk:loadTranslationTable {
 
 General:new(extension, "xingti", "qun", 3, 3, General.Female):addSkills {
   "1999-zaodong",
-  "1999-shanyao",
   "1999-kuanghuan",
+  "1999-shanyao",
 }
 
 Fk:loadTranslationTable {
