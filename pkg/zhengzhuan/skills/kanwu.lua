@@ -1,16 +1,16 @@
 local kanwu = fk.CreateSkill {
-  name = "s37_kanwu",
+  name = "1999-kanwu",
 }
 
 Fk:loadTranslationTable {
-  ["s37_kanwu"] = "勘误",
-  [":s37_kanwu"] = "其他角色于回合内使用牌时，你可以弃置一张类型不同的牌令此牌无效。若是该角色本回合首次使用牌，你可以令其本回合使用的下一张牌无效。",
-  ["#s37_kanwu-invoke"] = "勘误：是否发动勘误？",
-  ["#s37_kanwu-discard"] = "勘误：弃置一张类型不同的牌",
-  ["#s37_kanwu-invoke2"] = "勘误：是否令 %dest 本回合使用的下一张牌无效？",
-  ["@@s37_kanwu-turn"] = "勘误",
-  ["$s37_kanwu1"] = "The Form ... is above all!",
-  ["$s37_kanwu2"] = "Intersect and divide!",
+  ["1999-kanwu"] = "勘误",
+  [":1999-kanwu"] = "其他角色于回合内使用牌时，你可以弃置一张类型不同的牌令此牌无效。若是该角色本回合首次使用牌，你可以令其本回合使用的下一张牌无效。",
+  ["#1999-kanwu-invoke"] = "勘误：是否发动勘误？",
+  ["#1999-kanwu-discard"] = "勘误：弃置一张类型不同的牌",
+  ["#1999-kanwu-invoke2"] = "勘误：是否令 %dest 本回合使用的下一张牌无效？",
+  ["@@kanwu-turn"] = "勘误",
+  ["$1999-kanwu1"] = "The Form ... is above all!",
+  ["$1999-kanwu2"] = "Intersect and divide!",
 }
 
 --- 判断该角色本回合是否首次使用牌
@@ -55,7 +55,7 @@ kanwu:addEffect(fk.CardUsing, {
     local room = player.room
     if not room:askToSkillInvoke(player, {
       skill_name = kanwu.name,
-      prompt = "#s37_kanwu-invoke",
+      prompt = "#1999-kanwu-invoke",
     }) then
       return false
     end
@@ -66,7 +66,7 @@ kanwu:addEffect(fk.CardUsing, {
       include_equip = true,
       pattern = ".|.|.|.|.|^" .. typeStr,
       skill_name = kanwu.name,
-      prompt = "#s37_kanwu-discard",
+      prompt = "#1999-kanwu-discard",
       cancelable = false,
     })
     if #cards == 0 then return false end
@@ -80,10 +80,10 @@ kanwu:addEffect(fk.CardUsing, {
     if not target.dead and isFirstUseInTurn(room, target) then
       if room:askToSkillInvoke(player, {
         skill_name = kanwu.name,
-        prompt = "#s37_kanwu-invoke2::" .. target.id,
+        prompt = "#1999-kanwu-invoke2::" .. target.id,
       }) then
         player:broadcastSkillInvoke(kanwu.name, table.random { 1, 2 })
-        room:setPlayerMark(target, "@@s37_kanwu-turn", 1)
+        room:setPlayerMark(target, "@@kanwu-turn", 1)
       end
     end
   end,
@@ -91,11 +91,11 @@ kanwu:addEffect(fk.CardUsing, {
 
 kanwu:addEffect(fk.CardUsing, {
   can_refresh = function(self, event, target, player, data)
-    return player:hasSkill(kanwu.name) and target:getMark("@@s37_kanwu-turn") > 0
+    return player:hasSkill(kanwu.name) and target:getMark("@@kanwu-turn") > 0
   end,
   on_refresh = function(self, event, target, player, data)
     local room = player.room
-    room:setPlayerMark(target, "@@s37_kanwu-turn", 0)
+    room:setPlayerMark(target, "@@kanwu-turn", 0)
     if data.card then
       data:setNullified()
     end

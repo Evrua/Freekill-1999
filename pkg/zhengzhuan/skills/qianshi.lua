@@ -1,13 +1,13 @@
 local qianshi = fk.CreateSkill {
-  name = "qianshi",
+  name = "1999-qianshi",
 }
 
 Fk:loadTranslationTable {
-  ["qianshi"] = "潜识",
-  [":qianshi"] = "每个回合结束时，若本回合有角色受到过伤害，你可以获得本回合因使用进入弃牌堆的所有牌并平均分配给本回合受到过伤害的角色，你保留剩余无法平均分配的牌。",
-  ["#qianshi-arrange"] = "潜识：将本回合因使用进入弃牌堆的牌分配给本回合受到过伤害的角色",
-  ["$qianshi1"] = "Hold on. Psychiatrist at work!",
-  ["$qianshi2"] = "Oh, don't stare at it for too long!",
+  ["1999-qianshi"] = "潜识",
+  [":1999-qianshi"] = "每个回合结束时，若本回合有角色受到过伤害，你可以获得本回合因使用进入弃牌堆的所有牌并平均分配给本回合受到过伤害的角色，你保留剩余无法平均分配的牌。",
+  ["#1999-qianshi-arrange"] = "潜识：将本回合因使用进入弃牌堆的牌分配给本回合受到过伤害的角色",
+  ["$1999-qianshi1"] = "Hold on. Psychiatrist at work!",
+  ["$1999-qianshi2"] = "Oh, don't stare at it for too long!",
 }
 
 --- 收集本回合受到过伤害且仍存活的角色
@@ -144,7 +144,7 @@ qianshi:addEffect(fk.TurnEnd, {
       max_limit = max_limit,
       min_limit = min_limit,
       free_arrange = true,
-      prompt = "#qianshi-arrange",
+      prompt = "#1999-qianshi-arrange",
       default_choice = card_map,
     })
 
@@ -205,7 +205,7 @@ qianshi:addTest(function(room, me)
   local card = room:printCard("ex_nihilo")
   local origTrigger = room.logic.trigger
   FkTest.runInRoom(function()
-    room:handleAddLoseSkills(me, "qianshi")
+    room:handleAddLoseSkills(me, "1999-qianshi")
     room:handleAddLoseSkills(me, "-jianxiong|-hujia")
     room:obtainCard(other, card)
   end)

@@ -1,15 +1,15 @@
 local toujing = fk.CreateSkill {
-  name = "toujing",
+  name = "1999-toujing",
   tags = { Skill.Compulsory },
 }
 
 Fk:loadTranslationTable {
-  ["toujing"] = "透镜",
-  [":toujing"] = "锁定技，你的牌进入其他角色手牌区时标记为“情”，其他角色使用“情”牌不能指定你为目标。",
+  ["1999-toujing"] = "透镜",
+  [":1999-toujing"] = "锁定技，你的牌进入其他角色手牌区时标记为“情”，其他角色使用“情”牌不能指定你为目标。",
   ["@toujing_qing-inhand"] = "情",
   ["toujing_qing-inhand"] = "情",
-  ["$toujing1"] = "A simple arcane trick.",
-  ["$toujing2"] = "Didn't see that coming, did you?",
+  ["$1999-toujing1"] = "A simple arcane trick.",
+  ["$1999-toujing2"] = "Didn't see that coming, did you?",
 }
 
 -- 显示标记：仅在手牌区显示“情”
@@ -35,8 +35,9 @@ toujing:addEffect(fk.AfterCardsMove, {
   can_trigger = function(self, event, target, player, data)
     if not player:hasSkill(toujing.name) then return false end
     for _, move in ipairs(data) do
-      -- 卡卡尼亚的牌进入处理区（如交换中转），先打逻辑标记，等进入其他角色手牌区时再同步
-      if move.from == player and move.toArea == Card.Processing then
+      -- 卡卡尼亚的牌进入处理区（如交换中转），先打逻辑标记；正常使用/打出不算“情”
+      if move.from == player and move.toArea == Card.Processing
+        and move.moveReason ~= fk.ReasonUse and move.moveReason ~= fk.ReasonResponse then
         return true
       end
       if move.to and move.to ~= player and move.toArea == Card.PlayerHand then
@@ -54,7 +55,8 @@ toujing:addEffect(fk.AfterCardsMove, {
     local room = player.room
     local playedVoice = false
     for _, move in ipairs(data) do
-      if move.from == player and move.toArea == Card.Processing then
+      if move.from == player and move.toArea == Card.Processing
+        and move.moveReason ~= fk.ReasonUse and move.moveReason ~= fk.ReasonResponse then
         for _, info in ipairs(move.moveInfo) do
           local card = Fk:getCardById(info.cardId, true)
           if card then
@@ -82,9 +84,12 @@ toujing:addEffect(fk.AfterCardsMove, {
 
 toujing:addEffect("prohibit", {
   is_prohibited = function(self, from, to, card)
-    if to:hasSkill(toujing.name) and from ~= to and isQingCard(card) then
+    if not from or from == to then return false end
+    if from:hasSkill(toujing.name) then return false end -- 卡卡尼亚自己使用牌不受此限制
+    if to:hasSkill(toujing.name) and isQingCard(card) then
       return true
     end
+    return false
   end,
 })
 
@@ -96,7 +101,7 @@ toujing:addTest(function(room, me)
   local otherCard = room:printCard("slash")
   local state = {}
   FkTest.runInRoom(function()
-    room:handleAddLoseSkills(me, "toujing")
+    room:handleAddLoseSkills(me, "1999-toujing")
     room:handleAddLoseSkills(me, "-jianxiong|-hujia")
     room:obtainCard(me, myCard)
     room:obtainCard(other, otherCard)
@@ -128,7 +133,7 @@ toujing:addTest(function(room, me)
   local card = room:printCard("slash")
   local state = {}
   FkTest.runInRoom(function()
-    room:handleAddLoseSkills(me, "toujing")
+    room:handleAddLoseSkills(me, "1999-toujing")
     room:handleAddLoseSkills(me, "-jianxiong|-hujia")
     room:obtainCard(me, card)
     -- 手工两段移牌：手牌 -> 处理区 -> 他人手牌

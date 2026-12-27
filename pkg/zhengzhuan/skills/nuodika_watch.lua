@@ -5,7 +5,7 @@
 -- 通过生祭的 add_skills 获得本技能。
 
 local nuodika_watch = fk.CreateSkill {
-  name = "#nuodika_watch",
+  name = "#1999-nuodika_watch",
   tags = { Skill.Compulsory },
 }
 
@@ -15,7 +15,7 @@ nuodika_watch:addEffect(fk.AfterCardsMove, {
   mute = true,
   no_indicate = true,
   can_trigger = function(self, event, target, player, data)
-    return player:hasSkill("shengji")
+    return player:hasSkill("1999-shengji")
       and Nuodika.countLostCards(data, player) > 0
   end,
   on_use = function(self, event, target, player, data)
@@ -39,7 +39,7 @@ nuodika_watch:addEffect(fk.DamageInflicted, {
   mute = true,
   no_indicate = true,
   can_trigger = function(self, event, target, player, data)
-    return target == player and player:hasSkill("shengji") and player:getMark(Nuodika.SHIELD) > 0
+    return target == player and player:hasSkill("1999-shengji") and player:getMark(Nuodika.SHIELD) > 0
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
@@ -54,7 +54,7 @@ nuodika_watch:addEffect(fk.TurnEnd, {
   mute = true,
   no_indicate = true,
   can_trigger = function(self, event, target, player, data)
-    return player:hasSkill("shengji") and player:getMark(Nuodika.SHIELD) > 0
+    return player:hasSkill("1999-shengji") and player:getMark(Nuodika.SHIELD) > 0
   end,
   on_use = function(self, event, target, player, data)
     player.room:setPlayerMark(player, Nuodika.SHIELD, 0)
@@ -67,11 +67,43 @@ nuodika_watch:addEffect(fk.GameStart, {
   mute = true,
   no_indicate = true,
   can_trigger = function(self, event, target, player, data)
-    return player:hasSkill("shengji")
+    return player:hasSkill("1999-shengji")
   end,
   on_use = function(self, event, target, player, data)
     Nuodika.setState(player, 0)
     Nuodika.updateProg(player)
+  end,
+})
+
+-- 体力值变化：实时刷新阈值显示，并重新判定阈值触发（体力下降使 x 变小可能立即达标）
+nuodika_watch:addEffect(fk.HpChanged, {
+  global = true,
+  mute = true,
+  no_indicate = true,
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:hasSkill("1999-shengji")
+  end,
+  on_use = function(self, event, target, player, data)
+    Nuodika.updateProg(player)
+    if player:getMark(Nuodika.BUSY) == 0 then
+      Nuodika.offer(player.room, player, 0)
+    end
+  end,
+})
+
+-- 体力上限变化：y 变化，刷新显示并重新判定
+nuodika_watch:addEffect(fk.MaxHpChanged, {
+  global = true,
+  mute = true,
+  no_indicate = true,
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:hasSkill("1999-shengji")
+  end,
+  on_use = function(self, event, target, player, data)
+    Nuodika.updateProg(player)
+    if player:getMark(Nuodika.BUSY) == 0 then
+      Nuodika.offer(player.room, player, 0)
+    end
   end,
 })
 

@@ -1,17 +1,17 @@
 local yiqing = fk.CreateSkill {
-  name = "yiqing",
+  name = "1999-yiqing",
 }
 
 Fk:loadTranslationTable{
-  ["yiqing"] = "移情",
-  [":yiqing"] = "一名角色进入濒死状态时，你可以交给其至少一张牌，然后其视为使用一张基本牌，若如此做，你受到一点无来源的伤害；若该角色为你，则改为：你可以选择一名有“情”的角色获得其所有“情”并视为使用一张基本牌。",
+  ["1999-yiqing"] = "移情",
+  [":1999-yiqing"] = "一名角色进入濒死状态时，你可以交给其至少一张牌，然后其视为使用一张基本牌，若如此做，你受到一点无来源的伤害；若该角色为你，则改为：你可以选择一名有“情”的角色获得其所有“情”并视为使用一张基本牌。",
 
-  ["#yiqing-invoke1"] = "移情：你可以交给 %dest 至少一张牌，然后其视为使用一张基本牌，然后你受到1点无来源的伤害",
-  ["#yiqing-choose-cards"] = "移情：选择交给其的牌（至少一张）",
-  ["#yiqing-choose"] = "移情：选择一名有“情”牌的角色",
-  ["#yiqing-use-basic"] = "移情：视为使用一张基本牌",
-  ["$yiqing1"] = "Oh please, I know how to use it!",
-  ["$yiqing2"] = "I'll be right here.",
+  ["#1999-yiqing-invoke1"] = "移情：你可以交给 %dest 至少一张牌，然后其视为使用一张基本牌，然后你受到1点无来源的伤害",
+  ["#1999-yiqing-choose-cards"] = "移情：选择交给其的牌（至少一张）",
+  ["#1999-yiqing-choose"] = "移情：选择一名有“情”牌的角色",
+  ["#1999-yiqing-use-basic"] = "移情：视为使用一张基本牌",
+  ["$1999-yiqing1"] = "Oh please, I know how to use it!",
+  ["$1999-yiqing2"] = "I'll be right here.",
 }
 
 local QING_MARK = "toujing_qing"
@@ -46,7 +46,7 @@ end
 ---@return ServerPlayer[]
 local function getQingTargets(room, player)
   local targets = {}
-  for _, p in ipairs(room:getAlivePlayers()) do
+  for _, p in ipairs(room.alive_players) do
     if #getQingCardsOfPlayer(p, p == player) > 0 then
       table.insert(targets, p)
     end
@@ -77,7 +77,7 @@ local function useBasicCard(room, user, skillName)
   local use = room:askToUseVirtualCard(user, {
     name = names,
     skill_name = skillName,
-    prompt = "#yiqing-use-basic",
+    prompt = "#1999-yiqing-use-basic",
     cancelable = true,
     skip = true,
     extra_data = { bypass_times = true },
@@ -104,7 +104,7 @@ yiqing:addEffect(fk.EnterDying, {
     local room = player.room
     if not room:askToSkillInvoke(player, {
       skill_name = yiqing.name,
-      prompt = "#yiqing-invoke1::" .. target.id,
+      prompt = "#1999-yiqing-invoke1::" .. target.id,
     }) then
       return false
     end
@@ -116,7 +116,7 @@ yiqing:addEffect(fk.EnterDying, {
       min = 1,
       max = #all,
       skill_name = yiqing.name,
-      prompt = "#yiqing-choose-cards",
+      prompt = "#1999-yiqing-choose-cards",
       cancelable = false,
     })
     if #cards == 0 then return false end
@@ -162,7 +162,7 @@ yiqing:addEffect(fk.EnterDying, {
       min_num = 1,
       max_num = 1,
       skill_name = yiqing.name,
-      prompt = "#yiqing-choose",
+      prompt = "#1999-yiqing-choose",
       cancelable = true,
     })
     if #tos > 0 then

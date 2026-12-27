@@ -64,7 +64,7 @@ end
 --- 生祭·阳：获得本回合防止下一次伤害的护盾，然后失去 1 点体力
 function Nuodika.doYang(room, player)
   room:setPlayerMark(player, Nuodika.SHIELD, 1)
-  room:loseHp(player, 1, "shengji")
+  room:loseHp(player, 1, "1999-shengji")
 end
 
 --- 生祭·阴：重铸一张牌（手牌或装备），然后回复 1 点体力；重铸弃牌计入计数
@@ -76,17 +76,17 @@ function Nuodika.doYin(room, player)
       flag = "he",
       min = 1,
       max = 1,
-      skill_name = "shengji",
-      prompt = "#shengji-recast",
+      skill_name = "1999-shengji",
+      prompt = "#1999-shengji-recast",
       cancelable = true,
     })
     if #cards > 0 then
-      room:recastCard(cards, player, "shengji")
+      room:recastCard(cards, player, "1999-shengji")
       -- 重铸造成的弃牌由 nuodika_watch 的 AfterCardsMove 自然计入（不再手动重复加）
     end
   end
   if not player.dead then
-    room:recover({ who = player, num = 1, skillName = "shengji" })
+    room:recover({ who = player, num = 1, skillName = "1999-shengji" })
   end
 end
 
@@ -114,11 +114,11 @@ function Nuodika.exchangeRecast(room, player)
   end
   local handIds = player:getCardIds("h")
   if #handIds > 0 then
-    room:moveCardTo(handIds, Card.DiscardPile, nil, fk.ReasonPutIntoDiscardPile, "xinxue")
+    room:moveCardTo(handIds, Card.DiscardPile, nil, fk.ReasonPutIntoDiscardPile, "1999-xinxue")
     -- 交换的失去由 nuodika_watch 的 AfterCardsMove 自然计入（不再手动重复加）
   end
   if #recastIds > 0 and not player.dead then
-    room:moveCardTo(recastIds, Card.PlayerHand, player, fk.ReasonPut, "xinxue", nil, true, player)
+    room:moveCardTo(recastIds, Card.PlayerHand, player, fk.ReasonPut, "1999-xinxue", nil, true, player)
   end
   Nuodika.updateProg(player)
 end
@@ -140,8 +140,8 @@ function Nuodika.executeXinxueEffect(room, player)
   else
     local c = room:askToChoice(player, {
       choices = { "阳", "阴" },
-      skill_name = "xinxue",
-      prompt = "#xinxue-choose",
+      skill_name = "1999-xinxue",
+      prompt = "#1999-xinxue-choose",
     })
     if c == "阳" then
       Nuodika.doYang(room, player)
@@ -155,7 +155,7 @@ end
 function Nuodika.executeXinxue(room, player, withSwap)
   Nuodika.executeXinxueEffect(room, player)
   if withSwap and not player.dead and
-    room:askToSkillInvoke(player, { skill_name = "xinxue", prompt = "#xinxue-swap" }) then
+    room:askToSkillInvoke(player, { skill_name = "1999-xinxue", prompt = "#1999-xinxue-swap" }) then
     Nuodika.exchangeRecast(room, player)
   end
   Nuodika.updateProg(player)
@@ -176,14 +176,14 @@ function Nuodika.offer(room, player, depth)
       -- 两者同时满足：三选一
       local pick = room:askToChoice(player, {
         choices = { "生祭", "薪血", "取消" },
-        skill_name = "xinxue",
-        prompt = "#xinxue-postswap",
+        skill_name = "1999-xinxue",
+        prompt = "#1999-xinxue-postswap",
       })
       if pick == "生祭" then
         Nuodika.executeShengji(room, player)
         room:setPlayerMark(player, Nuodika.COUNT_CARDS,
           math.max(0, player:getMark(Nuodika.COUNT_CARDS) - math.max(1, player.hp)))
-        if not player.dead and room:askToSkillInvoke(player, { skill_name = "xinxue", prompt = "#xinxue-invoke" }) then
+        if not player.dead and room:askToSkillInvoke(player, { skill_name = "1999-xinxue", prompt = "#1999-xinxue-invoke" }) then
           Nuodika.executeXinxue(room, player, true)
           room:setPlayerMark(player, Nuodika.COUNT_TIMES,
             math.max(0, player:getMark(Nuodika.COUNT_TIMES) - y))
@@ -192,7 +192,7 @@ function Nuodika.offer(room, player, depth)
         Nuodika.executeXinxue(room, player, true)
         room:setPlayerMark(player, Nuodika.COUNT_TIMES,
           math.max(0, player:getMark(Nuodika.COUNT_TIMES) - y))
-        if not player.dead and room:askToSkillInvoke(player, { skill_name = "shengji", prompt = "#shengji-invoke" }) then
+        if not player.dead and room:askToSkillInvoke(player, { skill_name = "1999-shengji", prompt = "#1999-shengji-invoke" }) then
           Nuodika.executeShengji(room, player)
           room:setPlayerMark(player, Nuodika.COUNT_CARDS,
             math.max(0, player:getMark(Nuodika.COUNT_CARDS) - math.max(1, player.hp)))
@@ -201,13 +201,13 @@ function Nuodika.offer(room, player, depth)
         break -- 取消：停止继续
       end
     elseif sjFull then
-      if room:askToSkillInvoke(player, { skill_name = "shengji", prompt = "#shengji-invoke" }) then
+      if room:askToSkillInvoke(player, { skill_name = "1999-shengji", prompt = "#1999-shengji-invoke" }) then
         Nuodika.executeShengji(room, player)
       end
       room:setPlayerMark(player, Nuodika.COUNT_CARDS,
         math.max(0, player:getMark(Nuodika.COUNT_CARDS) - math.max(1, player.hp)))
     elseif xxFull then
-      if room:askToSkillInvoke(player, { skill_name = "xinxue", prompt = "#xinxue-invoke" }) then
+      if room:askToSkillInvoke(player, { skill_name = "1999-xinxue", prompt = "#1999-xinxue-invoke" }) then
         Nuodika.executeXinxue(room, player, true)
       end
       room:setPlayerMark(player, Nuodika.COUNT_TIMES,
@@ -219,15 +219,15 @@ function Nuodika.offer(room, player, depth)
 end
 
 local shengji = fk.CreateSkill {
-  name = "shengji",
-  add_skills = { "#nuodika_watch" },
+  name = "1999-shengji",
+  add_skills = { "#1999-nuodika_watch" },
 }
 
 Fk:loadTranslationTable {
-  ["shengji"] = "生祭",
-  [":shengji"] = "转换技，当你每累计失去x张牌时，你可以：阳：防止你本回合下一次受到的伤害，然后失去一点体力；阴：重铸一张牌，然后回复一点体力（x为你当前体力值且至少为1）。",
-  ["#shengji-invoke"] = "生祭：是否发动生祭？",
-  ["#shengji-recast"] = "生祭：重铸一张牌",
+  ["1999-shengji"] = "生祭",
+  [":1999-shengji"] = "转换技，当你每累计失去x张牌时，你可以：阳：防止你本回合下一次受到的伤害，然后失去一点体力；阴：重铸一张牌，然后回复一点体力（x为你当前体力值且至少为1）。",
+  ["#1999-shengji-invoke"] = "生祭：是否发动生祭？",
+  ["#1999-shengji-recast"] = "生祭：重铸一张牌",
   ["@nuodika_yang"] = "生祭·阳",
   ["@nuodika_yin"] = "生祭·阴",
   ["@nuodika_shengji_prog"] = "生祭",

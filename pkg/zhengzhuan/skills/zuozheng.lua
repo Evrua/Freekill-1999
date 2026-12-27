@@ -1,16 +1,16 @@
 local zuozheng = fk.CreateSkill {
-  name = "s37_zuozheng",
+  name = "1999-zuozheng",
 }
 
 Fk:loadTranslationTable {
-  ["s37_zuozheng"] = "佐证",
-  [":s37_zuozheng"] = "其他角色于回合外使用牌后，你可以获得牌堆中一张与此牌类型相同的牌，然后你可以视为使用一张与此牌类型相同牌。若是该角色本回合首次使用牌，你可以令其选择是否使用一张牌。",
-  ["#s37_zuozheng-invoke"] = "佐证：是否发动佐证？",
-  ["#s37_zuozheng-use"] = "佐证：选择一张同类型牌视为使用",
-  ["#s37_zuozheng-invoke2"] = "佐证：是否令 %dest 选择是否使用一张牌？",
-  ["#s37_zuozheng-use2"] = "佐证：你可以使用一张牌",
-  ["$s37_zuozheng1"] = "Given that ...",
-  ["$s37_zuozheng2"] = "It could be found ...",
+  ["1999-zuozheng"] = "佐证",
+  [":1999-zuozheng"] = "其他角色于回合外使用牌后，你可以获得牌堆中一张与此牌类型相同的牌，然后你可以视为使用一张与此牌类型相同牌。若是该角色本回合首次使用牌，你可以令其选择是否使用一张牌。",
+  ["#1999-zuozheng-invoke"] = "佐证：是否发动佐证？",
+  ["#1999-zuozheng-use"] = "佐证：选择一张同类型牌视为使用",
+  ["#1999-zuozheng-invoke2"] = "佐证：是否令 %dest 选择是否使用一张牌？",
+  ["#1999-zuozheng-use2"] = "佐证：你可以使用一张牌",
+  ["$1999-zuozheng1"] = "Given that ...",
+  ["$1999-zuozheng2"] = "It could be found ...",
 }
 
 --- 获取牌堆中与指定类型相同的牌
@@ -68,7 +68,7 @@ zuozheng:addEffect(fk.CardUseFinished, {
   on_cost = function(self, event, target, player, data)
     return player.room:askToSkillInvoke(player, {
       skill_name = zuozheng.name,
-      prompt = "#s37_zuozheng-invoke",
+      prompt = "#1999-zuozheng-invoke",
     })
   end,
   on_use = function(self, event, target, player, data)
@@ -96,7 +96,7 @@ zuozheng:addEffect(fk.CardUseFinished, {
       room:askToUseVirtualCard(player, {
         name = names,
         skill_name = zuozheng.name,
-        prompt = "#s37_zuozheng-use",
+        prompt = "#1999-zuozheng-use",
         cancelable = true,
         extra_data = {
           bypass_times = true,
@@ -109,12 +109,12 @@ zuozheng:addEffect(fk.CardUseFinished, {
     if not target.dead and isFirstUseInTurn(room, target) then
       if room:askToSkillInvoke(player, {
         skill_name = zuozheng.name,
-        prompt = "#s37_zuozheng-invoke2::" .. target.id,
+        prompt = "#1999-zuozheng-invoke2::" .. target.id,
       }) then
         player:broadcastSkillInvoke(zuozheng.name, table.random { 1, 2 })
         room:askToPlayCard(target, {
           skill_name = zuozheng.name,
-          prompt = "#s37_zuozheng-use2",
+          prompt = "#1999-zuozheng-use2",
           extra_data = {
             bypass_times = true,
             extraUse = true,
@@ -132,7 +132,7 @@ zuozheng:addTest(function(room, me)
   local state = { invoked = 0, virtualArgs = nil, playArgs = nil, handBefore = nil, handAfter = nil }
   local slash = room:printCard("slash")
   FkTest.runInRoom(function()
-    room:handleAddLoseSkills(me, "s37_zuozheng")
+    room:handleAddLoseSkills(me, "1999-zuozheng")
     room:handleAddLoseSkills(me, "-jianxiong|-hujia")
     room:obtainCard(other, slash)
     state.handBefore = me:getHandcardNum()

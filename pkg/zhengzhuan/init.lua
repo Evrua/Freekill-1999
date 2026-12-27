@@ -11,9 +11,9 @@ Fk:loadTranslationTable {
 }
 
 General:new(extension, "kakaniya", "shengluofu", 4, 4, General.Female):addSkills {
-  "toujing",
-  "qianshi",
-  "yiqing",
+  "1999-toujing",
+  "1999-qianshi",
+  "1999-yiqing",
 }
 
 Fk:loadTranslationTable {
@@ -24,8 +24,8 @@ Fk:loadTranslationTable {
 }
 
 General:new(extension, "s37", "qun", 3, 3, General.Female):addSkills {
-  "s37_zuozheng",
-  "s37_kanwu",
+  "1999-zuozheng",
+  "1999-kanwu",
 }
 
 Fk:loadTranslationTable {
@@ -36,8 +36,8 @@ Fk:loadTranslationTable {
 }
 
 General:new(extension, "nuodika", "qun", 3, 4, General.Female):addSkills {
-  "shengji",
-  "xinxue",
+  "1999-shengji",
+  "1999-xinxue",
 }
 
 Fk:loadTranslationTable {
@@ -45,6 +45,18 @@ Fk:loadTranslationTable {
   ["illustrator:nuodika"] = "1999",
   ["designer:nuodika"] = "1999",
   ["~nuodika"] = "……",
+}
+
+General:new(extension, "shisihangshi", "shengluofu", 3, 3, General.Female):addSkills {
+  "1999-jianshi",
+  "1999-moshou",
+}
+
+Fk:loadTranslationTable {
+  ["shisihangshi"] = "十四行诗",
+  ["illustrator:shisihangshi"] = "1999",
+  ["designer:shisihangshi"] = "1999",
+  ["~shisihangshi"] = "……",
 }
 
 return extension
