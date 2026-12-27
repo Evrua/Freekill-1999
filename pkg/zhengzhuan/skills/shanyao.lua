@@ -20,8 +20,8 @@ shanyao:addEffect(fk.StartJudge, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    local x = Xingti.countJudgeLightning(room)
-    if x <= 0 then return end
+    -- x = 当前场上【闪电】数；判定开始时当前这张闪电可能已移出判定区，故至少按 1 计
+    local x = math.max(1, Xingti.countJudgeLightning(room))
     local others = table.filter(room.alive_players, function(p) return p ~= player end)
     if #others == 0 then return end
     local tos = room:askToChoosePlayers(player, {
