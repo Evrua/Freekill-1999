@@ -13,42 +13,25 @@ Fk:loadTranslationTable {
   ["#1999-shanyao-pick"] = "闪耀：选择至多x名其他角色共同计入此次【闪电】判定",
 }
 
--- ② 自己进行【闪电】判定时（含被狂欢计入共同判定时），选至多 x 名其他角色共同计入
--- x = 场上判定区【闪电】数 + 正在判定的这张闪电
-local function shanyaoIsInShared(target, player)
-  if target == player then return true end
-  local shared = target:getMark("xingti_shared")
-  return type(shared) == "table" and table.contains(shared, player.id)
-end
-
+-- ② 你自己进行【闪电】判定时，选至多 x 名其他角色共同计入（x=场上判定区闪电数+正在判定的这张）
+-- （“被他人判定计入时再选人”由狂欢处理，避免两技能互相依赖触发顺序）
 shanyao:addEffect(fk.StartJudge, {
   can_trigger = function(self, event, target, player, data)
-    return player:hasSkill("1999-shanyao") and data.reason == "lightning"
-      and shanyaoIsInShared(target, player)
+    return target == player and player:hasSkill("1999-shanyao") and data.reason == "lightning"
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    local x = Xingti.countJudgeLightning(room) + 1 -- +1：正在判定的这张闪电
-    local exclude = { [player.id] = true }
-    if target ~= player then exclude[target.id] = true end
-    local others = table.filter(room.alive_players, function(p) return not exclude[p.id] end)
+    local x = Xingti.countJudgeLightning(room) + 1
+    local others = table.filter(room.alive_players, function(p) return p ~= player end)
     if #others == 0 then return end
     local tos = room:askToChoosePlayers(player, {
       min_num = 0, max_num = math.min(x, #others), targets = others,
       skill_name = "1999-shanyao", prompt = "#1999-shanyao-pick", cancelable = true,
     })
     if tos and #tos > 0 then
-      local add = {}
-      for _, p in ipairs(tos) do table.insert(add, p.id) end
-      if target == player then
-        room:setPlayerMark(player, "xingti_shared", add)
-      else
-        local cur = target:getMark("xingti_shared")
-        if type(cur) == "table" then
-          for _, id in ipairs(add) do table.insertIfNeed(cur, id) end
-          room:setPlayerMark(target, "xingti_shared", cur)
-        end
-      end
+      local list = {}
+      for _, p in ipairs(tos) do table.insert(list, p.id) end
+      room:setPlayerMark(player, "xingti_shared", list)
     end
   end,
 })
