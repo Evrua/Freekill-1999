@@ -17,12 +17,23 @@ Fk:loadTranslationTable {
 kuanghuan_watch:addEffect(fk.StartJudge, {
   global = true,
   can_trigger = function(self, event, target, player, data)
-    return target ~= player and player:hasSkill("1999-kuanghuan") and data.reason == "lightning"
+    if not player:hasSkill("1999-kuanghuan") or data.reason ~= "lightning" then return false end
+    if target ~= player then return true end
+    -- 星锑自己判定，但闪耀已拉入其他参与者（他人也在共同判定）时，同样触发狂欢
+    local shared = target:getMark("xingti_shared")
+    return type(shared) == "table" and #shared > 0
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
     -- ① 令所有判定区有【闪电】的角色共同计入此次判定
     local list = {}
+    -- 自己判定时，先并入闪耀已选的共同计入者
+    if target == player then
+      local pre = player:getMark("xingti_shared")
+      if type(pre) == "table" then
+        for _, id in ipairs(pre) do table.insertIfNeed(list, id) end
+      end
+    end
     for _, p in ipairs(room.alive_players) do
       if #Xingti.judgeLightnings(p) > 0 then table.insertIfNeed(list, p.id) end
     end
@@ -44,7 +55,7 @@ kuanghuan_watch:addEffect(fk.StartJudge, {
     -- ③ 若你不在此次判定中，可将你计入此次判定，且受到雷电伤害-1
     local starIn = false
     for _, id in ipairs(list) do if id == player.id then starIn = true end end
-    if not starIn and room:askToSkillInvoke(player, { skill_name = "1999-kuanghuan", prompt = "#1999-kuanghuan-join" }) then
+    if target ~= player and not starIn and room:askToSkillInvoke(player, { skill_name = "1999-kuanghuan", prompt = "#1999-kuanghuan-join" }) then
       table.insert(list, player.id)
       room:setPlayerMark(player, "xingti_star_minus", 1)
     end
