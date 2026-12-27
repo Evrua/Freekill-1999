@@ -62,6 +62,25 @@ kuanghuan_watch:addEffect(fk.StartJudge, {
       table.insert(list, player.id)
       room:setPlayerMark(player, "xingti_star_minus", 1)
     end
+    -- 星锑被计入他人判定时，也算“自己判定”，触发闪耀：可再选至多 x 名其他角色一起计入
+    if target ~= player then
+      local starInFinal = false
+      for _, id in ipairs(list) do if id == player.id then starInFinal = true end end
+      if starInFinal and player:hasSkill("1999-shanyao") then
+        local x = Xingti.countJudgeLightning(room) + 1
+        local exclude = { [target.id] = true, [player.id] = true }
+        local others = table.filter(room.alive_players, function(p) return not exclude[p.id] end)
+        if #others > 0 then
+          local tos = room:askToChoosePlayers(player, {
+            min_num = 0, max_num = math.min(x, #others), targets = others,
+            skill_name = "1999-shanyao", prompt = "#1999-shanyao-pick", cancelable = true,
+          })
+          if tos then
+            for _, p in ipairs(tos) do table.insertIfNeed(list, p.id) end
+          end
+        end
+      end
+    end
     room:setPlayerMark(target, "xingti_shared", list)
   end,
 })
