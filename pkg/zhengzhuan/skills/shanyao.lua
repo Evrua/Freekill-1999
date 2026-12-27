@@ -4,6 +4,7 @@
 
 local shanyao = fk.CreateSkill {
   name = "1999-shanyao",
+  tags = { Skill.Compulsory },
 }
 
 Fk:loadTranslationTable {
