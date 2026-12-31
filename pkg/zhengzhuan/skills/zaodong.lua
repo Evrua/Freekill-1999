@@ -4,7 +4,7 @@ Xingti = Xingti or {}
 function Xingti.isLightningCard(c)
   if not c then return false end
   local n, tn = c.name, c.trueName
-  return n == "lightning" or n == "1999_lightning" or tn == "lightning" or tn == "1999_lightning"
+  return n == "lightning" or tn == "lightning"
 end
 
 function Xingti.isLightningById(id)
@@ -112,8 +112,8 @@ zaodong:addEffect(fk.GameStart, {
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    if not Fk.all_card_types["1999_lightning"] then return end
-    local ids = room:prepareDeriveCards({ { "1999_lightning", Card.Spade, 5 } }, "1999_xingti_lightning")
+    if not Fk.all_card_types["lightning"] then return end
+    local ids = room:prepareDeriveCards({ { "lightning", Card.Spade, 5 } }, "1999_xingti_lightning")
     if ids and #ids > 0 then
       room:changeCardArea(ids, Card.DrawPile)
     end
