@@ -48,7 +48,7 @@ kuanghuan_watch:addEffect(fk.StartJudge, {
         return
       end
       local cards = room:askToChooseCards(player, {
-        target = player, flag = "h", min = 1, max = 1,
+        target = player, flag = "he", min = 1, max = 1,
         skill_name = "1999-kuanghuan", prompt = "#1999-kuanghuan-put", cancelable = false,
       })
       if #cards > 0 then
